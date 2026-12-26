@@ -4,6 +4,7 @@ const app = $('app'), lengths = [1,2,4,8,15], duration = 90*60*1000
 const sources = {song:songs, dk:danish, vik:viking, ot:trivia, flag:flags}
 const key = 'turquiz-90a'
 let deck, index, current, audio, timer, frame, deadline, pausedMs, freePlay
+let initialLoad=true, loopWanted=false, playId=0
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function shuffle(list){
  const a = list.slice()
@@ -164,6 +165,7 @@ function question(){
  app.innerHTML=`
  <div class="meta"><span class="tag">${esc(topic(q))}</span><span>Spørgsmål ${index+1}</span></div>
  <h2>${esc(title)}</h2>
+ ${voice.controls()}
  ${flag?`<img class="flag" alt="Gæt flaget på billedet" src="data:image/png;base64,${item[2]}">`:''}
  ${music && q.pick===null?`<div class="panel" id="player"><div id="levels"></div><div class="row"><button id="play" class="primary" onclick="play()" disabled>Henter klip …</button><button id="more" onclick="longer()">Længere klip</button></div><p id="notice"></p></div>`:''}
  <button id="toggle" aria-controls="choices" aria-expanded="false" onclick="toggleChoices()">Vis svarmuligheder</button>
@@ -171,6 +173,7 @@ function question(){
  <div id="result">${nav(false)}</div>`
  if(q.pick!==null)feedback(true)
  else if(music){drawLevels();loadClip()}
+ voice.begin(initialLoad)
  save()
  window.scrollTo(0,0)
 }
@@ -179,13 +182,19 @@ function toggleChoices(){
  $('choices').hidden=!show
  $('toggle').textContent=show?'Skjul svarmuligheder':'Vis svarmuligheder'
  $('toggle').setAttribute('aria-expanded',String(show))
+ voice.reveal(show)
 }
 function finish(i){
  if(current.pick!==null)return
  current.pick=i
- stop()
+ const wonSong=current.type==='song' && i>=0 && current.choices[i]===current.answer
+ if(wonSong){
+  voice.cancel()
+  quietMusic()
+ }else stop()
  if($('player'))$('player').remove()
  feedback(false)
+ if(wonSong)startLoop()
  save()
 }
 function feedback(review){
@@ -202,7 +211,9 @@ function feedback(review){
  })
  const answer=q.type==='song'?item[1]+' — '+item[2]:q.answer
  $('result').innerHTML=nav(true)+`<div class="panel"><strong role="status" style="color:${win?'#afffac':i<0?'white':'#ffa49b'}">${i<0?'Facit':win?'Rigtigt!':'Forkert!'} · ${esc(answer)}</strong>
+ ${win&&q.type==='song'?'<button id="loopToggle" onclick="toggleLoop()">▶ Afspil musikklippet</button><p role="status" id="loopInfo"></p>':''}
  <details><summary>Kilde · ${({song:'Deezer',dk:'Indfødsretsprøven',vik:'VikingeQuiz',ot:'Open Trivia DB',flag:'Verdensflag'})[q.type]}</summary>${source(q,item)}</details></div>`
+ voice.paint()
  if(!review)$('result').scrollIntoView({block:'nearest'})
 }
 function link(url,text){
@@ -223,6 +234,12 @@ function source(q,s){
  }
 }
 function stop(){
+ voice.cancel()
+ releaseMusic()
+}
+function releaseMusic(){
+ loopWanted=false
+ playId++
  clearTimeout(timer)
  if(audio){
   audio.onerror=null
@@ -234,39 +251,52 @@ function stop(){
  }
  if(frame){frame.remove();frame=null}
 }
+function quietMusic(){
+ loopWanted=false
+ playId++
+ if(audio){
+  clearTimeout(timer)
+  audio.onplaying=null
+  audio.pause()
+  if($('play'))label()
+ }
+ if($('loopToggle'))loopLabel()
+}
 function drawLevels(){
  $('levels').innerHTML=lengths.map((s,i)=>`<span class="${i<=current.level?'on':''}">${s} s</span>`).join('')
  $('more').disabled=current.level===lengths.length-1
 }
 function loadClip(){
- stop()
+ if(frame)return
  const f=frame=document.createElement('iframe')
  f.hidden=true
  f.setAttribute('sandbox','allow-scripts')
  f.srcdoc='<script>function got(d){parent.postMessage({id:d.id,url:d.preview},"*")}<\/script><script src="https://api.deezer.com/track/'+songs[current.id][0]+'?output=jsonp&callback=got"><\/script>'
  document.body.append(f)
- $('play').disabled=true
- $('play').textContent='Henter klip …'
- $('notice').textContent=''
- timer=setTimeout(failed,16000)
+ if($('play')){
+  $('play').disabled=true
+  $('play').textContent='Henter klip …'
+  $('notice').textContent=''
+ }
+ timer=setTimeout(()=>{if(frame===f)failed()},16000)
 }
 window.addEventListener('message',e=>{
- if(!frame||e.source!==frame.contentWindow||current.pick!==null)return
+ if(!frame||e.source!==frame.contentWindow)return
  const d=e.data
  if(d?.id!==songs[current.id][0]||!/^https:\/\/[\w.-]+\.dzcdn\.net\//.test(d.url))return failed()
- stop()
+ clearTimeout(timer)
+ frame.remove()
+ frame=null
  const a=audio=new Audio()
  a.onerror=()=>{if(audio===a)failed()}
- a.onplaying=()=>{
-  if(audio!==a)return
-  clearTimeout(timer)
-  timer=setTimeout(()=>{a.pause();label()},Math.max(0,lengths[current.level]-a.currentTime)*1000)
- }
  a.src=d.url
- label()
+ if($('play'))label()
+ else if(loopWanted)startLoop()
 })
 function failed(){
- stop()
+ releaseMusic()
+ if($('loopToggle'))loopLabel('Kunne ikke hente klippet. Tryk for at prøve igen.')
+ if(!$('play'))return
  $('play').disabled=false
  $('play').textContent='Prøv igen'
  $('notice').textContent='Kunne ikke hente klippet. Prøv igen, eller spring over.'
@@ -276,15 +306,26 @@ function label(){
  $('play').textContent='▶ Afspil '+lengths[current.level]+' sek.'
 }
 function play(){
+ voice.cancel()
  if(!audio)return loadClip()
- const a=audio
+ const a=audio, id=++playId
  clearTimeout(timer)
  a.pause()
+ a.loop=false
  a.currentTime=0
  $('play').disabled=true
  $('play').textContent='♪ '+lengths[current.level]+' sek.'
  timer=setTimeout(failed,15000)
- a.play().catch(e=>{if(audio===a && e.name!=='AbortError')failed()})
+ a.onplaying=()=>{
+  if(audio!==a||id!==playId)return
+  clearTimeout(timer)
+  timer=setTimeout(()=>{
+   if(id!==playId)return
+   a.pause()
+   label()
+  },Math.max(0,lengths[current.level]-a.currentTime)*1000)
+ }
+ a.play().catch(()=>{if(audio===a && id===playId)failed()})
 }
 function longer(){
  current.level=Math.min(lengths.length-1,current.level+1)
@@ -292,13 +333,50 @@ function longer(){
  save()
  if(audio)play()
 }
+function loopLabel(message=''){
+ $('loopToggle').textContent=loopWanted?'Ⅱ Sæt musikklippet på pause':'▶ Afspil musikklippet'
+ $('loopInfo').textContent=message
+}
+function toggleLoop(){
+ if(loopWanted)quietMusic()
+ else startLoop()
+}
+// Keep the same media element on a win, including when a short hint is playing.
+function startLoop(){
+ voice.cancel()
+ loopWanted=true
+ if(!audio){
+  loopLabel('Henter klip …')
+  loadClip()
+  return
+ }
+ const a=audio, id=++playId
+ clearTimeout(timer)
+ if(!a.loop)a.currentTime=0
+ a.loop=true
+ loopLabel('Klippet gentages, indtil I går videre.')
+ a.onplaying=()=>{if(id===playId)clearTimeout(timer)}
+ timer=setTimeout(()=>{if(id===playId)failed()},16000)
+ a.play().then(()=>{
+  if(audio===a && id===playId)clearTimeout(timer)
+ },()=>{
+  if(audio!==a||id!==playId)return
+  quietMusic()
+  loopLabel('Tryk på Afspil musikklippet for at starte lyden.')
+ })
+}
 if(restore()){
  question()
  if(pausedMs!==null)showBreak()
  tick()
 }else newGame()
+initialLoad=false
 setInterval(tick,500)
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden && audio){audio.pause();clearTimeout(timer);label()}
- if(!document.hidden)tick()
+ if(document.hidden){voice.cancel();quietMusic()}
+ else tick()
+})
+window.addEventListener('pagehide',stop)
+window.addEventListener('pageshow',e=>{
+ if(e.persisted && pausedMs===null){tick();if(pausedMs===null)question()}
 })

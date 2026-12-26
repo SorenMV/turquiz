@@ -77,6 +77,25 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
  .panel{margin:8px 0;padding:10px}
  .answer,#toggle{min-height:50px;padding:8px 12px}
 }
+.speech{display:flex;align-items:center;gap:8px;margin:-6px 0 16px}
+.speech button,#loopToggle{min-height:46px;font-size:16px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px}
+.speech svg{width:20px;height:20px}
+.speech #autoSpeak{margin-left:auto;background:none;border-color:transparent;padding-inline:0;color:var(--dim);font-weight:550}
+#autoSpeak span{display:inline-flex;align-items:center;flex-shrink:0;width:40px;height:24px;padding:3px;border-radius:20px;background:#535668}
+#autoSpeak span:before{content:'';display:block;background:var(--ink);height:18px;width:18px;border-radius:50%}
+#autoSpeak[aria-checked=true] span{background:var(--lime);justify-content:flex-end}
+#autoSpeak[aria-checked=true] span:before{background:#191b22}
+#voiceInfo,#loopInfo{color:var(--dim);font-size:15px;margin:8px 0}
+#voiceInfo:empty,#loopInfo:empty{display:none}
+#loopToggle{margin-top:12px;width:100%}
+@media(max-width:440px){
+ .speech{gap:5px}
+ .speech button{font-size:14px;gap:5px;padding:9px}
+ .speech svg{width:16px}
+ #autoSpeak span{width:35px;height:22px}
+ #autoSpeak span:before{width:16px;height:16px}
+}
+@media(max-width:359px){.speech button{font-size:13px;padding:6px}.speech svg{display:none}}
 </style>
 </head>
 <body>
@@ -93,5 +112,6 @@ footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 <script src="data.js?v=90a"></script>
 <script src="trivia.js?v=90a"></script>
 <script src="flags.js?v=90a"></script>
-<script src="game.js?v=90a"></script>
+<script src="voice.js?v=tale1"></script>
+<script src="game.js?v=tale1"></script>
 </body></html>
