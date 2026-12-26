@@ -1,7 +1,97 @@
-<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Turquiz · Musik og dansk paratviden</title>
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111218">
+<title>Turquiz · 90 minutter</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101117;color:#faf9f5;font:18px system-ui,sans-serif}main{max-width:980px;margin:auto;padding:3vh 4vw}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}button,select{font:inherit;font-weight:650;background:#242630;border:1px solid #393b48;color:inherit;padding:15px 20px;min-height:56px;border-radius:16px;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button:focus-visible,select:focus-visible{outline:3px solid orange}button:disabled{cursor:default;opacity:.62}header button{background:none;border:none;padding:0;font-size:26px;letter-spacing:-1px}i{color:#dcff70}small,footer{font-size:15px;color:#b9bbc8}h1{font-size:clamp(35px,6vw,66px);letter-spacing:-.055em;line-height:1.04;margin:5vh 0 3vh}h2{font-size:clamp(23px,3vw,34px);line-height:1.19;letter-spacing:-.025em}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.card{position:relative;text-align:left;border:none;color:#14151b;padding:24px;overflow:hidden;font-size:clamp(24px,3vw,32px);letter-spacing:-1px;border-radius:24px;background:#b9a6ff}.card:first-child,.primary{background:#ddff78;color:#14151b}.card span{display:block;font-size:16px;font-weight:550;letter-spacing:0;margin-top:5px}.card svg{display:block;width:100%;height:clamp(90px,18vh,164px);margin-bottom:20px}.card:hover{filter:brightness(1.05)}footer{margin-top:24px;line-height:1.5}.answer{display:flex;align-items:center;text-align:left;gap:15px;min-height:82px}.answer b{background:#383a48;border-radius:10px;padding:8px 13px}.good:disabled{background:#234633;border-color:#a1ee98;opacity:1}.bad:disabled{background:#592e38;opacity:1}a{color:#c9baff}progress{width:100%;height:9px;accent-color:#ddff78;margin-top:16px}.panel{padding:18px;background:#1a1b24;border-radius:18px;margin:14px 0}.panel p{margin:8px 0}#play{flex:1}#notice{font-size:15px;color:#cdcddd}#notice:empty{display:none}#result{line-height:1.6}#result a{display:inline-block;padding:8px 8px 8px 0;font-size:16px}
-@media(max-width:650px){main{padding:12px 16px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:20px 14px}.card svg{float:right;width:30%;height:76px;margin:0}.card span{font-size:14px}.answer{min-height:62px;padding:10px}h1{margin-top:24px}button,select{padding:12px;font-size:16px}.panel{padding:12px}.row{gap:8px}header small{font-size:13px}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#111218;--ink:#faf9f5;--lime:#dcff78;--purple:#c3b4ff;--dim:#b9bbc8;--panel:#1d1e28;--line:#393b48}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+main{width:min(94%,900px);margin:auto;padding:clamp(10px,2.4vh,24px) 0}
+header,.row,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+button{font:inherit;font-weight:650;line-height:1.26;background:#252632;border:1px solid var(--line);color:inherit;padding:15px 20px;min-height:56px;border-radius:16px;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+button:active{transform:scale(.985)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ffc484}
+button:disabled{opacity:.55;cursor:default}
+#logo{background:none;border:none;padding:0;font-size:26px;letter-spacing:-1px}
+#logo i{color:var(--lime)}
+#clock{display:flex;gap:12px;align-items:center;padding:10px 15px;border-radius:30px;font-size:16px;min-height:48px}
+#time{color:var(--lime);font-variant-numeric:tabular-nums}
+#track{height:5px;border-radius:9px;overflow:hidden;background:var(--line);margin:10px 0 clamp(16px,3.8vh,36px)}
+#remaining{height:100%;background:var(--lime)}
+.meta{color:var(--dim);font-size:16px}
+.tag{color:var(--purple);font-weight:750;letter-spacing:.065em;text-transform:uppercase;font-size:14px}
+h1,h2{font-size:clamp(25px,3.5vw,36px);line-height:1.18;letter-spacing:-.025em;margin:15px 0 24px;text-wrap:pretty}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.primary{background:var(--lime);color:#14151b;border-color:transparent}
+#toggle{width:100%;display:flex;justify-content:space-between;align-items:center;color:var(--purple);background:#242131;border-color:#514665;min-height:64px}
+#toggle:after{content:'＋';font-size:22px}
+#toggle[aria-expanded=true]:after{content:'−'}
+.answer{display:flex;align-items:center;text-align:left;gap:12px;min-height:78px}
+.answer b{background:#383a48;border-radius:10px;padding:8px 13px}
+.good:disabled{background:#234633;border-color:#a1ee98;opacity:1}
+.bad:disabled{background:#592e38;border-color:#fe9494;opacity:1}
+a{color:var(--purple);display:inline-block;padding:6px 6px 6px 0}
+.panel{padding:18px;background:var(--panel);border-radius:18px;margin:14px 0}
+.panel p{margin:8px 0}
+#player .row button{flex:1}
+#levels{display:flex;gap:5px;margin-bottom:12px}
+#levels span{flex:1;color:var(--dim);font-variant-numeric:tabular-nums;text-align:center;padding:6px;border-bottom:3px solid #3e4050}
+#levels .on{color:var(--lime);border-color:var(--lime)}
+#notice,small,footer,details{font-size:15px;color:var(--dim)}
+#notice:empty{display:none}
+#result nav{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#result nav.done{grid-template-columns:1fr 2fr}
+#result strong{display:block;font-size:21px}
+summary{cursor:pointer;padding:10px 0}
+.flag{display:block;max-height:clamp(100px,21vh,200px);max-width:70%;width:260px;object-fit:contain;margin:0 auto 22px}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+#cover{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;background:rgba(12,13,19,.97);padding:16px}
+#cover .panel{width:min(100%,520px);padding:26px}
+#cover button{display:block;width:100%;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:650px){
+ main{width:calc(100% - 28px)}
+ .grid{grid-template-columns:1fr;gap:8px}
+ .answer{min-height:58px;padding:8px 10px}
+ button{padding:12px 8px;font-size:16px;min-height:54px}
+ .panel{padding:12px}
+ .row,#result nav{gap:7px}
+ #clock{padding:10px 12px;font-size:15px;gap:8px}
+ #logo{font-size:23px}
+ #toggle{padding:12px 16px;min-height:56px}
+ #result nav{grid-template-columns:1fr 1fr 1.16fr}
+ .meta,.tag{font-size:13px}
+ h2{margin-bottom:18px}
+ footer{font-size:14px}
+}
+@media(max-width:415px){#result nav button{padding-inline:4px;font-size:15px}}
+@media(max-width:360px){#result nav button{font-size:14px}#result nav button .arrow{display:none}}
+@media(max-height:550px){
+ #track{margin:0 0 9px}
+ h2{font-size:23px;margin:8px 0 12px}
+ header button{min-height:44px}
+ main{padding-top:2px}
+ .panel{margin:8px 0;padding:10px}
+ .answer,#toggle{min-height:50px;padding:8px 12px}
+}
 </style>
-<main><header><button onclick="home()"><i>///</i> Turquiz</button><small id="status"></small></header><section id="app"></section><footer>Under kørsel styrer passageren quizzen på sin telefon. Brug bilens skærm, når I holder parkeret.</footer></main>
-<script src="data.js"></script><script src="game.js?v=blandet3"></script></html>
+</head>
+<body>
+<main id="main">
+ <header>
+  <button id="logo" onclick="newGame()" title="Start en ny blanding"><i>///</i> Turquiz</button>
+  <button id="clock" onclick="pauseGame()"><span id="time">90:00</span><span id="pauseLabel">Ⅱ Pause</span></button>
+ </header>
+ <div id="track"><div id="remaining"></div></div>
+ <section id="app"><p>Henter quizzen …</p></section>
+ <footer>Under kørsel styrer passageren quizzen på sin telefon. Brug bilens skærm, når I holder parkeret.</footer>
+</main>
+<div id="cover" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden></div>
+<script src="data.js?v=90a"></script>
+<script src="trivia.js?v=90a"></script>
+<script src="flags.js?v=90a"></script>
+<script src="game.js?v=90a"></script>
+</body></html>
