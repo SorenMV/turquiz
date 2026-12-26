@@ -31,7 +31,7 @@ function move(step){
 }
 function nav(done){
  return `<div class="row"><button onclick="move(-1)" ${index?'':'disabled'}>← Tilbage</button>
- ${done?'':'<button onclick="finish(-1)">Vis svar</button>'}
+ ${done?'':'<button onclick="finish(-1)">Vis facit</button>'}
  <button class="primary" onclick="move(1)">${done?'Næste':'Spring over'} →</button></div>`
 }
 function question(){
@@ -41,7 +41,8 @@ function question(){
  $('status').textContent=(mode?'Musik':'Paratviden')+' · '+(index+1)+' / '+total
  app.innerHTML=`<progress value="${index+1}" max="${total}"></progress><h2>${mode?(field===1?'Hvem spiller nummeret?':'Hvilken sang hører I?'):item[1]}</h2>
  ${mode?'<div class="panel" id="player"><div class="row"><button id="play" class="primary" onclick="play()" disabled>Henter klip …</button><button id="more" onclick="longer()">Længere klip</button></div><p id="notice"></p></div>':''}
- <div class="grid">${options.map((v,i)=>`<button class="answer" onclick="guess(${i})"><b>${'ABCD'[i]}</b>${v}</button>`).join('')}</div>
+ <button id="toggle" style="width:100%;margin:16px 0" aria-controls="choices" aria-expanded="false" onclick="toggleChoices()">Vis svarmuligheder</button>
+ <div id="choices" style="display:none" class="grid">${options.map((v,i)=>`<button class="answer" onclick="guess(${i})"><b>${'ABCD'[i]}</b>${v}</button>`).join('')}</div>
  <div id="result">${nav(false)}</div>`
  if(current.pick!==null)finish(current.pick,true)
  else if(mode){$('more').disabled=level===4;loadClip()}
@@ -90,10 +91,18 @@ function longer(){
  current.level=level=Math.min(4,level+1);$('more').disabled=level===4
  if(audio)play()
 }
+function toggleChoices(){
+ const show=$('choices').style.display==='none'
+ $('choices').style.display=show?'grid':'none'
+ $('toggle').textContent=show?'Skjul svarmuligheder':'Vis svarmuligheder'
+ $('toggle').setAttribute('aria-expanded',String(show))
+}
 function guess(i){finish(i)}
 function finish(i,review=false){
  if(locked)return
  locked=true;stop();current.pick=i
+ if(i>=0 && $('choices').style.display==='none')toggleChoices()
+ if(i>=0)$('toggle').remove()
  const win=options[i]===correct
  if(mode)$('player').remove()
  const s=current.item,base='https://danskogproever.dk/media/'
